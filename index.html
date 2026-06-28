@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام متابعة المهام وتقييم الأداء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1A2B4A;--navy2:#243659;--navy3:#2C4A7C;
+  --gold:#C8A96E;--gold2:#D4B97E;--gold-bg:rgba(200,169,110,0.12);
+  --red:#C8151B;--red-bg:#FFF0F0;
+  --blue:#3B6FE8;--blue-bg:#EEF3FF;
+  --green:#1DB364;--green-bg:#EDFAF3;
+  --orange:#E8832B;--orange-bg:#FFF4E6;
+  --purple:#7C3BCC;--purple-bg:#F3EEFF;
+  --bg:#F0F4F9;--white:#fff;
+  --border:#E4EAF4;--text:#1A2B4A;--sub:#6B7A99;--muted:#9BAABB;
+  --shadow:0 2px 12px rgba(26,43,74,.08);--shadow2:0 6px 28px rgba(26,43,74,.14);
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── LOADING ── */
+#loading{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,var(--navy),var(--navy3));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.ld-logo{width:72px;height:72px;border-radius:20px;background:var(--gold);display:flex;
+  align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 0 32px rgba(200,169,110,.4)}
+.ld-logo svg{width:40px;height:40px;fill:var(--navy)}
+.ld-bar{width:220px;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;margin-top:22px}
+.ld-fill{height:100%;background:var(--gold);border-radius:2px;animation:ld 2s ease forwards}
+@keyframes ld{from{width:0}to{width:100%}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── LOGIN ── */
+#login-page{display:none;min-height:100vh;background:linear-gradient(160deg,var(--navy),var(--navy3));
+  align-items:center;justify-content:center;flex-direction:column}
+.lc{background:#fff;border-radius:20px;width:100%;max-width:400px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);animation:slideUp .4s ease}
+.lc-head{background:linear-gradient(135deg,var(--navy),var(--navy3));padding:30px 26px 24px;text-align:center;color:#fff}
+.lc-logo{width:54px;height:54px;border-radius:14px;background:var(--gold);display:inline-flex;
+  align-items:center;justify-content:center;margin-bottom:12px}
+.lc-logo svg{width:28px;height:28px;fill:var(--navy)}
+.lc-head h1{font-size:18px;font-weight:800}
+.lc-head p{font-size:11px;color:#8899BB;margin-top:3px}
+.lc-body{padding:26px}
+.fl{margin-bottom:16px}
+.fl label{display:block;font-size:11px;font-weight:700;color:var(--sub);margin-bottom:5px}
+.fl select,.fl input{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;
+  font-family:'Cairo',sans-serif;font-size:14px;color:var(--text);background:#F8FAFC;
+  transition:all .2s;direction:rtl}
+.fl select:focus,.fl input:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(26,43,74,.07)}
+.fl input[type=password]::placeholder{letter-spacing:4px}
+.l-err{background:#FFF0F0;color:var(--red);border:1px solid #FFD5D5;border-radius:8px;
+  padding:9px 12px;font-size:12px;margin-bottom:12px;display:none;font-weight:600}
+.btn-login{width:100%;padding:13px;background:var(--navy);color:var(--gold);border:none;border-radius:10px;
+  font-family:'Cairo',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s}
+.btn-login:hover{background:var(--navy3);transform:translateY(-1px);box-shadow:var(--shadow2)}
+.lc-footer{text-align:center;font-size:11px;color:var(--muted);padding:12px 0 2px}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--navy);color:#fff;height:60px;padding:0 22px;display:flex;
+  align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 16px rgba(0,0,0,.2)}
+.tb-brand{display:flex;align-items:center;gap:11px}
+.tb-logo{width:36px;height:36px;border-radius:9px;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.tb-logo svg{width:20px;height:20px;fill:var(--navy)}
+.tb-name{font-size:14px;font-weight:700}.tb-dept{font-size:10px;color:#8899BB}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;margin-left:4px}
+.tb-right{display:flex;align-items:center;gap:10px}
+.upill{background:rgba(200,169,110,.15);border:1px solid rgba(200,169,110,.3);border-radius:24px;
+  padding:5px 13px 5px 9px;display:flex;align-items:center;gap:8px}
+.uav{width:28px;height:28px;border-radius:50%;background:var(--gold);display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:800;color:var(--navy);flex-shrink:0}
+.uname{font-size:12px;font-weight:700;color:#E8E4DC}
+.urole{font-size:10px;color:#8899BB}
+.btn-out{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;
+  padding:7px 13px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;cursor:pointer;transition:all .2s}
+.btn-out:hover{background:rgba(200,21,27,.4)}
+
+/* ── NAV TABS ── */
+.nav-tabs{background:var(--navy2);border-bottom:1px solid rgba(255,255,255,.08);
+  padding:0 22px;display:flex;gap:4px;overflow-x:auto}
+.nav-tabs::-webkit-scrollbar{display:none}
+.ntab{display:flex;align-items:center;gap:7px;padding:12px 18px;font-family:'Cairo',sans-serif;
+  font-size:13px;font-weight:600;color:#8899BB;cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .2s;white-space:nowrap;background:none;border-left:none;border-right:none;border-top:none}
+.ntab:hover{color:#ccc}
+.ntab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.ntab svg{width:16px;height:16px;fill:currentColor}
+
+/* ── PAGES ── */
+.page{display:none;padding:22px;max-width:1400px;margin:0 auto;animation:fadeIn .3s ease}
+.page.active{display:block}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sc{background:var(--white);border-radius:14px;padding:17px 19px;border:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);transition:transform .2s;cursor:default}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.si{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si svg{width:22px;height:22px}
+.si-b{background:var(--blue-bg)}.si-b svg{fill:var(--blue)}
+.si-o{background:var(--orange-bg)}.si-o svg{fill:var(--orange)}
+.si-g{background:var(--gold-bg)}.si-g svg{fill:var(--gold)}
+.si-gr{background:var(--green-bg)}.si-gr svg{fill:var(--green)}
+.si-r{background:var(--red-bg)}.si-r svg{fill:var(--red)}
+.si-p{background:var(--purple-bg)}.si-p svg{fill:var(--purple)}
+.sl{font-size:11px;color:var(--sub);margin-bottom:1px}
+.sn{font-size:24px;font-weight:800;color:var(--text);line-height:1}
+
+/* ── TOOLBAR ── */
+.toolbar{background:var(--white);border-radius:13px;padding:14px 18px;margin-bottom:14px;
+  border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sw{position:relative;flex:1;min-width:180px;max-width:280px}
+.sw input{width:100%;padding:8px 34px 8px 13px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'Cairo',sans-serif;font-size:13px;color:var(--text);background:#F8FAFC;transition:all .2s}
+.sw input:focus{outline:none;border-color:var(--navy);background:#fff}
+.sw-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none}
+.sw-icon svg{width:14px;height:14px;fill:var(--muted)}
+.ftabs{display:flex;gap:5px;flex-wrap:wrap}
+.ftab{padding:6px 15px;border-radius:20px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--border);background:#F8FAFC;color:var(--sub);transition:all .2s;white-space:nowrap}
+.ftab.active{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.ftab:hover:not(.active){border-color:var(--navy);color:var(--navy)}
+.ml-auto{margin-right:auto}
+.btn-primary{background:var(--navy);color:var(--gold);border:none;padding:9px 20px;border-radius:9px;
+  font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary:hover{background:var(--navy3);box-shadow:var(--shadow)}
+.btn-primary svg{width:15px;height:15px;fill:var(--gold)}
+
+/* ── ADD FORM ── */
+.add-form{background:var(--white);border-radius:13px;padding:20px;margin-bottom:14px;
+  border:1px solid var(--border);box-shadow:var(--shadow);display:none;animation:slideUp .25s ease}
+.form-title{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.form-title .ic{background:var(--navy);color:var(--gold);width:26px;height:26px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.fg3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:13px}
+.fg2{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);
+  border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--text);
+  background:#F8FAFC;transition:all .2s;direction:rtl}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--navy);background:#fff}
+.fg textarea{min-height:66px;resize:vertical}
+.form-acts{display:flex;gap:9px}
+.btn-save{background:var(--navy);color:var(--gold);border:none;padding:10px 24px;border-radius:8px;
+  font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-save:hover{background:var(--navy3)}
+.btn-cancel{background:transparent;color:var(--sub);border:1.5px solid var(--border);padding:10px 16px;
+  border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{border-color:var(--red);color:var(--red)}
+
+/* ── TASKS TABLE ── */
+.panel{background:var(--white);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:15px 19px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-head h2{font-size:14px;font-weight:700}
+.cnt-badge{background:var(--blue-bg);color:var(--blue);padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{background:#F8FAFC;padding:10px 13px;text-align:right;font-size:11px;font-weight:700;color:var(--sub);
+  border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 13px;border-bottom:1px solid #F5F7FB;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFF}
+.task-title{font-weight:700;color:var(--text);margin-bottom:2px}
+.task-branch{font-size:11px;color:var(--sub)}
+.task-note{font-size:10px;color:var(--muted);margin-top:2px;font-style:italic}
+.assignee-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-bg);
+  color:var(--blue);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.pages-badge{display:inline-flex;align-items:center;gap:3px;background:#F8FAFC;border:1px solid var(--border);
+  border-radius:7px;padding:3px 9px;font-size:12px;font-weight:700}
+.prio-h{color:#E53E3E;font-weight:800;font-size:11px}
+.prio-m{color:var(--orange);font-weight:800;font-size:11px}
+.prio-l{color:var(--green);font-weight:800;font-size:11px}
+.sbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.sdot{width:6px;height:6px;border-radius:50%}
+.s-pend{background:var(--orange-bg);color:var(--orange)}.s-pend .sdot{background:var(--orange)}
+.s-prog{background:var(--blue-bg);color:var(--blue)}.s-prog .sdot{background:var(--blue)}
+.s-done{background:var(--green-bg);color:var(--green)}.s-done .sdot{background:var(--green)}
+.s-rej{background:var(--red-bg);color:var(--red)}.s-rej .sdot{background:var(--red)}
+.s-redir{background:var(--purple-bg);color:var(--purple)}.s-redir .sdot{background:var(--purple)}
+.ts{font-size:10px;color:var(--muted);line-height:2}
+.ts-gold{color:var(--gold)}.ts-blue{color:var(--blue)}.ts-green{color:var(--green)}
+.ts-red{color:var(--red)}.ts-purple{color:var(--purple)}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.ab{padding:5px 11px;border-radius:7px;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;
+  cursor:pointer;border:none;transition:all .18s;white-space:nowrap}
+.ab-confirm{background:var(--blue-bg);color:var(--blue)}.ab-confirm:hover{background:var(--blue);color:#fff}
+.ab-close{background:var(--green-bg);color:var(--green)}.ab-close:hover{background:var(--green);color:#fff}
+.ab-edit{background:var(--gold-bg);color:#8B6000}.ab-edit:hover{background:var(--gold);color:var(--navy)}
+.ab-reject{background:var(--red-bg);color:var(--red)}.ab-reject:hover{background:var(--red);color:#fff}
+.ab-redir{background:var(--purple-bg);color:var(--purple)}.ab-redir:hover{background:var(--purple);color:#fff}
+.ab-del{background:#FFF0F0;color:#E53E3E}.ab-del:hover{background:#E53E3E;color:#fff}
+.no-act{font-size:11px;color:var(--muted)}
+.dl-over{display:inline-flex;align-items:center;gap:3px;background:#FFF0F0;color:var(--red);
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;margin-top:3px}
+.dl-today{display:inline-flex;align-items:center;gap:3px;background:var(--orange-bg);color:var(--orange);
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;margin-top:3px}
+.dl-soon{display:inline-flex;align-items:center;gap:3px;background:var(--blue-bg);color:var(--blue);
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;margin-top:3px}
+.empty-s{text-align:center;padding:60px 20px}
+.empty-s svg{width:50px;height:50px;fill:#D1D9E6;margin:0 auto 12px;display:block}
+.empty-s h3{font-size:14px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.empty-s p{font-size:12px;color:var(--muted)}
+
+/* ── PERFORMANCE PAGE ── */
+.perf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:20px}
+.perf-card{background:var(--white);border-radius:16px;border:1px solid var(--border);
+  box-shadow:var(--shadow);overflow:hidden;transition:all .2s;animation:fadeIn .35s ease both}
+.perf-card:hover{transform:translateY(-3px);box-shadow:var(--shadow2)}
+.pc-header{padding:18px 18px 14px;display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--border)}
+.pc-avatar{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:#fff;flex-shrink:0}
+.pc-name{font-size:15px;font-weight:800;color:var(--text)}
+.pc-rank{font-size:11px;color:var(--sub);margin-top:2px}
+.pc-score-wrap{margin-right:auto;text-align:left}
+.pc-score{font-size:28px;font-weight:900;line-height:1}
+.pc-score-label{font-size:10px;color:var(--sub);text-align:left}
+.pc-body{padding:16px 18px}
+.pc-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.pc-row:last-child{margin-bottom:0}
+.pc-metric-name{font-size:12px;color:var(--sub);font-weight:600}
+.pc-metric-val{font-size:13px;font-weight:700;color:var(--text)}
+.pc-bar-wrap{margin-top:5px;height:6px;background:#F0F4F9;border-radius:3px;overflow:hidden}
+.pc-bar{height:100%;border-radius:3px;transition:width .6s ease}
+.grade-s{color:var(--green)}.grade-a{color:var(--blue)}.grade-b{color:var(--gold)}.grade-c{color:var(--orange)}.grade-d{color:var(--red)}
+.bar-s{background:var(--green)}.bar-a{background:var(--blue)}.bar-b{background:var(--gold)}.bar-c{background:var(--orange)}.bar-d{background:var(--red)}
+.grade-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:13px;font-weight:800;margin-top:8px}
+.gb-s{background:var(--green-bg);color:var(--green)}.gb-a{background:var(--blue-bg);color:var(--blue)}
+.gb-b{background:var(--gold-bg);color:#7A5C00}.gb-c{background:var(--orange-bg);color:var(--orange)}
+.gb-d{background:var(--red-bg);color:var(--red)}
+.pc-trend{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;margin-top:4px}
+.trend-up{color:var(--green)}.trend-dn{color:var(--red)}.trend-eq{color:var(--muted)}
+
+/* ── EMPLOYEE DETAIL PANEL ── */
+.emp-detail{background:var(--white);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);
+  margin-bottom:20px;overflow:hidden;display:none}
+.ed-head{padding:20px;background:linear-gradient(135deg,var(--navy),var(--navy3));
+  color:#fff;display:flex;align-items:center;gap:16px}
+.ed-av{width:56px;height:56px;border-radius:14px;background:var(--gold);display:flex;
+  align-items:center;justify-content:center;font-size:22px;font-weight:900;color:var(--navy)}
+.ed-name{font-size:18px;font-weight:800}
+.ed-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid var(--border)}
+.ed-stat{padding:15px;text-align:center;border-left:1px solid var(--border)}
+.ed-stat:last-child{border-left:none}
+.ed-stat-n{font-size:22px;font-weight:800;color:var(--text)}
+.ed-stat-l{font-size:11px;color:var(--sub);margin-top:2px}
+.ed-tasks-head{padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700}
+.close-detail{margin-right:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  color:#fff;padding:7px 14px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:12px;cursor:pointer}
+.close-detail:hover{background:rgba(255,255,255,.25)}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;
+  align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:18px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.22);animation:slideUp .25s ease}
+.modal-h{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-h h3{font-size:15px;font-weight:800}
+.mc{padding:20px 22px}
+.mc .fg{margin-bottom:13px}
+.mf{padding:13px 22px 20px;display:flex;gap:9px;justify-content:flex-end;border-top:1px solid var(--border)}
+.btn-mc{padding:9px 20px;border:1.5px solid var(--border);border-radius:8px;background:#F8FAFC;
+  color:var(--sub);font-family:'Cairo',sans-serif;font-size:13px;cursor:pointer}
+.btn-ms{padding:9px 22px;background:var(--navy);color:var(--gold);border:none;border-radius:8px;
+  font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.btn-ms:hover{background:var(--navy3)}
+.btn-ms-red{background:var(--red)!important;color:#fff!important}
+.btn-ms-red:hover{background:#a01015!important}
+.modal-close{width:30px;height:30px;border-radius:7px;background:#F8FAFC;border:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--sub);transition:all .2s}
+.modal-close:hover{background:var(--red-bg);color:var(--red)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--navy);color:#fff;padding:12px 24px;border-radius:12px;font-size:13px;font-weight:600;
+  z-index:9998;transition:transform .3s ease;white-space:nowrap;box-shadow:var(--shadow2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.green-t{background:var(--green)}.toast.red-t{background:var(--red)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .fg3,.fg2{grid-template-columns:1fr}
+  .page{padding:12px}
+  .ed-stats{grid-template-columns:repeat(3,1fr)}
+  .perf-grid{grid-template-columns:1fr}
+  .ntab span{display:none}
+}
+@media(max-width:500px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .tb-brand .tb-dept{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="ld-logo"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div>
+  <div style="font-size:19px;font-weight:700">نظام متابعة المهام وتقييم الأداء</div>
+  <div style="font-size:12px;color:#8899BB;margin-top:5px">الشئون الإدارية القانونية</div>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-page" style="display:none;min-height:100vh;background:linear-gradient(160deg,#1A2B4A,#2C4A7C);display:none;align-items:center;justify-content:center">
+  <div class="lc">
+    <div class="lc-head">
+      <div class="lc-logo"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div>
+      <h1>نظام متابعة المهام</h1>
+      <p>الشئون الإدارية القانونية</p>
+    </div>
+    <div class="lc-body">
+      <div class="fl">
+        <label>اختر اسمك للدخول</label>
+        <select id="lu">
+          <option value="">— اختر اسمك —</option>
+          <option value="ABDELNABYSOBHY|director">ABDELNABYSOBHY</option>
+          <option value="Marwa Khalil|owner">Marwa Khalil</option>
+          <option value="Esraa Ragab|employee">Esraa Ragab</option>
+          <option value="Yasmin Mosad|employee">Yasmin Mosad</option>
+          <option value="Noha Ashraf|employee">Noha Ashraf</option>
+          <option value="Asmaa Hasan|employee">Asmaa Hasan</option>
+          <option value="Hajar Mohamed|employee">Hajar Mohamed</option>
+          <option value="Yosra Mahmoud|employee">Yosra Mahmoud</option>
+        </select>
+      </div>
+      <div class="l-err" id="lerr"></div>
+      <button class="btn-login" onclick="doLogin()">▶ دخول</button>
+      <div class="lc-footer">الشئون الإدارية القانونية</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-brand">
+      <div class="tb-logo"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div>
+      <div><div class="tb-name"><span class="live"></span> نظام المهام والتقييم</div><div class="tb-dept">الشئون الإدارية القانونية</div></div>
+    </div>
+    <div class="tb-right">
+      <div class="upill">
+        <div class="uav" id="uav">—</div>
+        <div><div class="uname" id="uname">—</div><div class="urole" id="urole">—</div></div>
+      </div>
+      <button class="btn-out" onclick="doLogout()">خروج ↩</button>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="showPage('tasks',this)" id="tab-tasks">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      <span>المهام</span>
+    </button>
+    <button class="ntab" onclick="showPage('perf',this)" id="tab-perf">
+      <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span>الأداء</span>
+    </button>
+    <button class="ntab" onclick="showPage('employees',this)" id="tab-emp">
+      <svg viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      <span>الموظفون</span>
+    </button>
+  </div>
+
+  <!-- PAGE: TASKS -->
+  <div class="page active" id="page-tasks">
+    <div class="stats-row">
+      <div class="sc"><div class="si si-b"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><div><div class="sl">إجمالي المهام</div><div class="sn" id="st-total">0</div></div></div>
+      <div class="sc"><div class="si si-o"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="sl">قيد الانتظار</div><div class="sn" id="st-pend">0</div></div></div>
+      <div class="sc"><div class="si si-g"><svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><div><div class="sl">جاري التنفيذ</div><div class="sn" id="st-prog">0</div></div></div>
+      <div class="sc"><div class="si si-gr"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="sl">مكتملة</div><div class="sn" id="st-done">0</div></div></div>
+    </div>
+    <div class="toolbar">
+      <div class="sw"><input type="text" id="tsearch" placeholder="بحث..." oninput="renderTasks()"><span class="sw-icon"><svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span></div>
+      <div class="ftabs">
+        <button class="ftab active" onclick="setF('all',this)">الكل</button>
+        <button class="ftab" onclick="setF('pending',this)">انتظار</button>
+        <button class="ftab" onclick="setF('inprogress',this)">تنفيذ</button>
+        <button class="ftab" onclick="setF('completed',this)">مكتملة</button>
+        <button class="ftab" onclick="setF('rejected',this)">مرفوضة</button>
+        <button class="ftab" onclick="setF('redirected',this)">معادة إسناد</button>
+      </div>
+      <div class="ml-auto"></div>
+      <button class="btn-primary" id="btn-add-toggle" style="display:none" onclick="toggleForm()">
+        <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        إضافة مهمة
+      </button>
+    </div>
+
+    <!-- ADD FORM -->
+    <div class="add-form" id="add-form">
+      <div class="form-title"><span class="ic">+</span> إضافة مهمة جديدة</div>
+      <div class="fg3">
+        <div class="fg"><label>الموضوع / العنوان *</label><input type="text" id="f-sub" placeholder="عنوان المهمة"></div>
+        <div class="fg"><label>الفرع / الجهة المُرسِلة *</label><input type="text" id="f-br" placeholder="اسم الفرع أو الجهة"></div>
+        <div class="fg"><label>تكليف إلى *</label>
+          <select id="f-as">
+            <option value="">— اختر —</option>
+            <option value="Esraa Ragab">Esraa Ragab</option>
+            <option value="Yasmin Mosad">Yasmin Mosad</option>
+            <option value="Noha Ashraf">Noha Ashraf</option>
+            <option value="Asmaa Hasan">Asmaa Hasan</option>
+            <option value="Hajar Mohamed">Hajar Mohamed</option>
+            <option value="Yosra Mahmoud">Yosra Mahmoud</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>عدد الأوراق</label><input type="number" id="f-pg" placeholder="0" min="0"></div>
+        <div class="fg"><label>الأولوية</label>
+          <select id="f-pr">
+            <option value="medium">● متوسطة</option>
+            <option value="high">● عالية</option>
+            <option value="low">● منخفضة</option>
+          </select>
+        </div>
+        <div class="fg"><label>تاريخ الاستحقاق</label><input type="date" id="f-dl"></div>
+      </div>
+      <div class="fg3" style="margin-bottom:16px">
+        <div class="fg" style="grid-column:1/-1"><label>ملاحظات</label><textarea id="f-no" placeholder="تعليمات إضافية..."></textarea></div>
+      </div>
+      <div class="form-acts">
+        <button class="btn-save" onclick="addTask()">✦ حفظ المهمة</button>
+        <button class="btn-cancel" onclick="toggleForm()">إلغاء</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>📋 قائمة المهام</h2><span class="cnt-badge" id="task-cnt">0</span></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>الموضوع</th><th>المُكلَّف</th><th>الأوراق</th><th>الأولوية</th><th>الحالة</th><th>التوقيت</th><th>الإجراءات</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty-s" id="empty-t" style="display:none">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <h3>لا توجد مهام</h3><p id="empty-msg">ابدأ بإضافة مهمة جديدة</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: PERFORMANCE -->
+  <div class="page" id="page-perf">
+    <div class="stats-row" id="perf-stats-row">
+      <div class="sc"><div class="si si-gr"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="sl">متوسط الإنجاز</div><div class="sn" id="ps-rate">—</div></div></div>
+      <div class="sc"><div class="si si-b"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="sl">متوسط وقت الإنجاز</div><div class="sn" id="ps-time">—</div></div></div>
+      <div class="sc"><div class="si si-r"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg></div><div><div class="sl">مهام مرفوضة</div><div class="sn" id="ps-rej">0</div></div></div>
+      <div class="sc"><div class="si si-p"><svg viewBox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg></div><div><div class="sl">إعادة إسناد</div><div class="sn" id="ps-redir">0</div></div></div>
+    </div>
+    <div class="perf-grid" id="perf-grid"></div>
+  </div>
+
+  <!-- PAGE: EMPLOYEES -->
+  <div class="page" id="page-employees">
+    <div class="emp-detail" id="emp-detail">
+      <div class="ed-head">
+        <div class="ed-av" id="ed-av">?</div>
+        <div><div class="ed-name" id="ed-name">—</div><div style="font-size:11px;color:#8899BB;margin-top:3px" id="ed-grade">—</div></div>
+        <button class="close-detail" onclick="closeDetail()">✕ إغلاق</button>
+      </div>
+      <div class="ed-stats">
+        <div class="ed-stat"><div class="ed-stat-n" id="ed-total">0</div><div class="ed-stat-l">إجمالي المهام</div></div>
+        <div class="ed-stat"><div class="ed-stat-n" id="ed-done">0</div><div class="ed-stat-l">مكتملة</div></div>
+        <div class="ed-stat"><div class="ed-stat-n" id="ed-prog">0</div><div class="ed-stat-l">جاري</div></div>
+        <div class="ed-stat"><div class="ed-stat-n" id="ed-rej">0</div><div class="ed-stat-l">مرفوضة</div></div>
+        <div class="ed-stat"><div class="ed-stat-n" id="ed-avgtime">—</div><div class="ed-stat-l">متوسط الإنجاز</div></div>
+      </div>
+      <div class="ed-tasks-head">📋 مهام الموظف</div>
+      <div class="tw"><table><thead><tr><th>#</th><th>الموضوع</th><th>الحالة</th><th>الأولوية</th><th>وقت الإنجاز</th><th>التوقيت</th></tr></thead><tbody id="ed-tbody"></tbody></table></div>
+    </div>
+
+    <div class="perf-grid" id="emp-cards"></div>
+  </div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-bg" id="modal-reject">
+  <div class="modal">
+    <div class="modal-h"><h3>🚫 رفض استلام المهمة</h3><button class="modal-close" onclick="closeM('modal-reject')">×</button></div>
+    <div class="mc">
+      <input type="hidden" id="rej-key">
+      <div class="fg" style="margin-bottom:12px"><label>سبب الرفض *</label>
+        <select id="rej-reason">
+          <option value="">— اختر السبب —</option>
+          <option>عدم اختصاص القسم بهذه المهمة</option>
+          <option>ضغط عمل مرتفع حالياً</option>
+          <option>نقص المعلومات والمستندات المرفقة</option>
+          <option>تعارض مع مهمة ذات أولوية أعلى</option>
+          <option>طلب توضيح إضافي من المدير</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+      <div class="fg"><label>تفاصيل إضافية</label><textarea id="rej-note" placeholder="اكتب تفاصيل إضافية هنا..." style="min-height:90px"></textarea></div>
+    </div>
+    <div class="mf">
+      <button class="btn-mc" onclick="closeM('modal-reject')">إلغاء</button>
+      <button class="btn-ms btn-ms-red" onclick="submitReject()">تأكيد الرفض</button>
+    </div>
+  </div>
+</div>
+
+<!-- REDIRECT MODAL -->
+<div class="modal-bg" id="modal-redir">
+  <div class="modal">
+    <div class="modal-h"><h3>🔄 إعادة إسناد المهمة</h3><button class="modal-close" onclick="closeM('modal-redir')">×</button></div>
+    <div class="mc">
+      <input type="hidden" id="rdir-key">
+      <div class="fg" style="margin-bottom:12px"><label>إسناد إلى *</label>
+        <select id="rdir-to">
+          <option value="">— اختر الموظف —</option>
+          <option value="Esraa Ragab">Esraa Ragab</option>
+          <option value="Yasmin Mosad">Yasmin Mosad</option>
+          <option value="Noha Ashraf">Noha Ashraf</option>
+          <option value="Asmaa Hasan">Asmaa Hasan</option>
+          <option value="Hajar Mohamed">Hajar Mohamed</option>
+          <option value="Yosra Mahmoud">Yosra Mahmoud</option>
+        </select>
+      </div>
+      <div class="fg" style="margin-bottom:12px"><label>سبب إعادة الإسناد *</label>
+        <select id="rdir-reason">
+          <option value="">— اختر السبب —</option>
+          <option>الزميل أكثر تخصصاً في هذا النوع</option>
+          <option>ضغط عمل مرتفع لديّ حالياً</option>
+          <option>غياب / إجازة</option>
+          <option>طلب من المدير المباشر</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+      <div class="fg"><label>ملاحظة</label><textarea id="rdir-note" placeholder="أي ملاحظات للزميل..." style="min-height:80px"></textarea></div>
+    </div>
+    <div class="mf">
+      <button class="btn-mc" onclick="closeM('modal-redir')">إلغاء</button>
+      <button class="btn-ms" onclick="submitRedir()">تأكيد الإسناد</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="modal-edit">
+  <div class="modal">
+    <div class="modal-h"><h3>✏️ تعديل المهمة</h3><button class="modal-close" onclick="closeM('modal-edit')">×</button></div>
+    <div class="mc">
+      <input type="hidden" id="edit-key">
+      <div class="fg"><label>الموضوع</label><input type="text" id="e-sub"></div>
+      <div class="fg"><label>الفرع</label><input type="text" id="e-br"></div>
+      <div class="fg"><label>تكليف إلى</label>
+        <select id="e-as">
+          <option value="Esraa Ragab">Esraa Ragab</option>
+          <option value="Yasmin Mosad">Yasmin Mosad</option>
+          <option value="Noha Ashraf">Noha Ashraf</option>
+          <option value="Asmaa Hasan">Asmaa Hasan</option>
+          <option value="Hajar Mohamed">Hajar Mohamed</option>
+          <option value="Yosra Mahmoud">Yosra Mahmoud</option>
+        </select>
+      </div>
+      <div class="fg"><label>عدد الأوراق</label><input type="number" id="e-pg" min="0"></div>
+      <div class="fg"><label>الأولوية</label>
+        <select id="e-pr"><option value="high">● عالية</option><option value="medium">● متوسطة</option><option value="low">● منخفضة</option></select>
+      </div>
+      <div class="fg"><label>تاريخ الاستحقاق</label><input type="date" id="e-dl"></div>
+      <div class="fg"><label>ملاحظات</label><textarea id="e-no"></textarea></div>
+    </div>
+    <div class="mf">
+      <button class="btn-mc" onclick="closeM('modal-edit')">إلغاء</button>
+      <button class="btn-ms" onclick="saveEdit()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getDatabase,ref,push,onValue,update,remove}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const cfg={apiKey:"AIzaSyC_-4eBlVh-vXo3Cdl8gJM_6XelKRqPPjQ",authDomain:"task-legal-admin.firebaseapp.com",
+  databaseURL:"https://task-legal-admin-default-rtdb.firebaseio.com",projectId:"task-legal-admin",
+  storageBucket:"task-legal-admin.firebasestorage.app",messagingSenderId:"77408127975",
+  appId:"1:77408127975:web:328a3ccf0e949b46890b42"};
+const app=initializeApp(cfg);
+const db=getDatabase(app);
+const TR=ref(db,'tasks');
+window._FB={db,ref,push,update,remove,TR};
+onValue(TR,snap=>{
+  window._tasks=[];
+  if(snap.exists())snap.forEach(c=>window._tasks.push({_k:c.key,...c.val()}));
+  window._tasks.reverse();
+  if(window._loggedIn){renderTasks();renderPerf();renderEmpCards();}
+});
+setTimeout(()=>{
+  document.getElementById('loading').style.display='none';
+  const lp=document.getElementById('login-page');
+  lp.style.display='flex';lp.style.flexDirection='column';
+},2000);
+</script>
+
+<script>
+// ── STATE ──
+window._tasks=[];window._loggedIn=false;
+let _user=null,_role=null,_filter='all',_addOpen=false,_currentPage='tasks';
+const AVATAR_COLORS=['#3B6FE8','#E8832B','#1DB364','#C8151B','#7C3BCC','#C8A96E','#243659','#0891B2'];
+const EMP_LIST=['Esraa Ragab','Yasmin Mosad','Noha Ashraf','Asmaa Hasan','Hajar Mohamed','Yosra Mahmoud'];
+const ROLES={director:'مدير أول',owner:'مشرفة النظام',employee:'موظف'};
+
+// ── AUTH ──
+function doLogin(){
+  const sel=document.getElementById('lu').value;
+  const err=document.getElementById('lerr');err.style.display='none';
+  if(!sel){showErr('الرجاء اختيار اسمك أولاً');return;}
+  const[name,role]=sel.split('|');
+  _user=name;_role=role;window._loggedIn=true;
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('uav').textContent=name.charAt(0).toUpperCase();
+  document.getElementById('uname').textContent=name;
+  document.getElementById('urole').textContent=ROLES[role]||'';
+  const canAdd=role==='director'||role==='owner';
+  document.getElementById('btn-add-toggle').style.display=canAdd?'flex':'none';
+  // hide employee-only tabs if director
+  if(role==='director'||role==='owner'){
+    document.getElementById('tab-emp').style.display='flex';
+    document.getElementById('tab-perf').style.display='flex';
+  }else{
+    // employees see tasks only
+    document.getElementById('tab-perf').style.display='none';
+    document.getElementById('tab-emp').style.display='none';
+  }
+  renderTasks();renderPerf();renderEmpCards();
+}
+function showErr(m){const e=document.getElementById('lerr');e.textContent=m;e.style.display='block';}
+function doLogout(){
+  _user=null;_role=null;window._loggedIn=false;
+  document.getElementById('app').style.display='none';
+  const lp=document.getElementById('login-page');lp.style.display='flex';lp.style.flexDirection='column';
+  document.getElementById('lu').value='';
+  document.getElementById('lerr').style.display='none';
+  document.getElementById('add-form').style.display='none';_addOpen=false;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login-page').style.display!=='none')doLogin();});
+
+// ── PAGE NAV ──
+function showPage(pg,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  btn.classList.add('active');
+  _currentPage=pg;
+}
+
+// ── ADD FORM ──
+function toggleForm(){
+  _addOpen=!_addOpen;
+  document.getElementById('add-form').style.display=_addOpen?'block':'none';
+  document.getElementById('btn-add-toggle').textContent=_addOpen?'— إلغاء':'+ إضافة مهمة';
+  if(!_addOpen)clearForm();
+}
+function clearForm(){
+  ['f-sub','f-br','f-no','f-pg','f-dl'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('f-as').value='';
+  document.getElementById('f-pr').value='medium';
+}
+
+// ── TASKS CRUD ──
+function addTask(){
+  const sub=v('f-sub'),br=v('f-br'),as=v('f-as');
+  if(!sub){toast('الرجاء إدخال عنوان المهمة','red-t');return;}
+  if(!br){toast('الرجاء إدخال الفرع','red-t');return;}
+  if(!as){toast('الرجاء تحديد الموظف المُكلَّف','red-t');return;}
+  window._FB.push(window._FB.TR,{
+    subject:sub,branch:br,assignee:as,
+    pages:v('f-pg')||'0',priority:v('f-pr')||'medium',
+    notes:v('f-no'),deadline:v('f-dl'),
+    status:'pending',createdBy:_user,createdAt:new Date().toISOString(),
+    confirmedAt:null,completedAt:null,
+    rejectedAt:null,rejectReason:null,rejectNote:null,
+    redirectedAt:null,redirectFrom:null,redirectReason:null,redirectNote:null
+  });
+  clearForm();toggleForm();
+  toast('تم حفظ المهمة ✦','green-t');
+}
+
+function fbUp(k,d){window._FB.update(window._FB.ref(window._FB.db,'tasks/'+k),d);}
+
+function confirmTask(k){
+  if(!confirm('هل تؤكد استلام هذه المهمة وجميع أوراقها؟'))return;
+  fbUp(k,{status:'inprogress',confirmedAt:new Date().toISOString()});
+  toast('تم تأكيد الاستلام ✔','green-t');
+}
+function closeTask(k){
+  if(!confirm('هل تؤكد اكتمال تنفيذ هذه المهمة؟'))return;
+  fbUp(k,{status:'completed',completedAt:new Date().toISOString()});
+  toast('تم إغلاق المهمة ✦','green-t');
+}
+function deleteTask(k){
+  if(!confirm('حذف نهائي؟ لا يمكن التراجع.'))return;
+  window._FB.remove(window._FB.ref(window._FB.db,'tasks/'+k));
+  toast('تم الحذف','red-t');
+}
+
+// ── REJECT ──
+function openReject(k){document.getElementById('rej-key').value=k;openM('modal-reject');}
+function submitReject(){
+  const k=document.getElementById('rej-key').value;
+  const reason=document.getElementById('rej-reason').value;
+  const note=document.getElementById('rej-note').value.trim();
+  if(!reason){toast('الرجاء اختيار سبب الرفض','red-t');return;}
+  fbUp(k,{status:'rejected',rejectedAt:new Date().toISOString(),rejectReason:reason,rejectNote:note||null});
+  closeM('modal-reject');
+  document.getElementById('rej-reason').value='';
+  document.getElementById('rej-note').value='';
+  toast('تم رفض المهمة','red-t');
+}
+
+// ── REDIRECT ──
+function openRedir(k){
+  const t=window._tasks.find(t=>t._k===k);
+  if(!t)return;
+  // remove current assignee from options
+  const sel=document.getElementById('rdir-to');
+  Array.from(sel.options).forEach(o=>{o.style.display=o.value===t.assignee?'none':'';});
+  document.getElementById('rdir-key').value=k;
+  openM('modal-redir');
+}
+function submitRedir(){
+  const k=document.getElementById('rdir-key').value;
+  const to=document.getElementById('rdir-to').value;
+  const reason=document.getElementById('rdir-reason').value;
+  const note=document.getElementById('rdir-note').value.trim();
+  if(!to){toast('الرجاء تحديد الموظف','red-t');return;}
+  if(!reason){toast('الرجاء اختيار السبب','red-t');return;}
+  const t=window._tasks.find(t=>t._k===k);
+  fbUp(k,{
+    status:'inprogress',assignee:to,
+    redirectedAt:new Date().toISOString(),
+    redirectFrom:t?t.assignee:'',
+    redirectReason:reason,redirectNote:note||null,
+    confirmedAt:new Date().toISOString()
+  });
+  closeM('modal-redir');
+  document.getElementById('rdir-to').value='';
+  document.getElementById('rdir-reason').value='';
+  document.getElementById('rdir-note').value='';
+  toast('تم إعادة الإسناد 🔄','');
+}
+
+// ── EDIT ──
+function openEdit(k){
+  const t=window._tasks.find(t=>t._k===k);if(!t)return;
+  document.getElementById('edit-key').value=k;
+  document.getElementById('e-sub').value=t.subject||'';
+  document.getElementById('e-br').value=t.branch||'';
+  document.getElementById('e-as').value=t.assignee||'';
+  document.getElementById('e-pg').value=t.pages||'';
+  document.getElementById('e-pr').value=t.priority||'medium';
+  document.getElementById('e-dl').value=t.deadline||'';
+  document.getElementById('e-no').value=t.notes||'';
+  openM('modal-edit');
+}
+function saveEdit(){
+  const k=document.getElementById('edit-key').value;
+  fbUp(k,{
+    subject:document.getElementById('e-sub').value.trim(),
+    branch:document.getElementById('e-br').value.trim(),
+    assignee:document.getElementById('e-as').value,
+    pages:document.getElementById('e-pg').value,
+    priority:document.getElementById('e-pr').value,
+    deadline:document.getElementById('e-dl').value,
+    notes:document.getElementById('e-no').value.trim()
+  });
+  closeM('modal-edit');toast('تم الحفظ ✔','green-t');
+}
+
+// ── FILTER & RENDER TASKS ──
+function setF(f,btn){
+  _filter=f;
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderTasks();
+}
+
+function renderTasks(){
+  const all=window._tasks||[];
+  const q=(document.getElementById('tsearch')?.value||'').toLowerCase().trim();
+  const filtered=all.filter(t=>{
+    if(_filter!=='all'&&t.status!==_filter)return false;
+    if(q){const hay=[t.subject,t.branch,t.assignee,t.notes].join(' ').toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  });
+  document.getElementById('st-total').textContent=all.length;
+  document.getElementById('st-pend').textContent=all.filter(t=>t.status==='pending').length;
+  document.getElementById('st-prog').textContent=all.filter(t=>t.status==='inprogress').length;
+  document.getElementById('st-done').textContent=all.filter(t=>t.status==='completed').length;
+  document.getElementById('task-cnt').textContent=filtered.length+' مهمة';
+  const tb=document.getElementById('tbody');
+  const em=document.getElementById('empty-t');
+  if(!filtered.length){tb.innerHTML='';em.style.display='block';
+    document.getElementById('empty-msg').textContent=q?'لا نتائج للبحث':'لا توجد مهام في هذه الحالة';return;}
+  em.style.display='none';
+  const pMap={high:'<span class="prio-h">▲ عالية</span>',medium:'<span class="prio-m">● متوسطة</span>',low:'<span class="prio-l">▼ منخفضة</span>'};
+  const sMap={pending:'<span class="sbadge s-pend"><span class="sdot"></span>قيد الانتظار</span>',
+    inprogress:'<span class="sbadge s-prog"><span class="sdot"></span>جاري التنفيذ</span>',
+    completed:'<span class="sbadge s-done"><span class="sdot"></span>مكتملة</span>',
+    rejected:'<span class="sbadge s-rej"><span class="sdot"></span>مرفوضة</span>',
+    redirected:'<span class="sbadge s-redir"><span class="sdot"></span>معادة إسناد</span>'};
+  const today=new Date();today.setHours(0,0,0,0);
+  tb.innerHTML=filtered.map((t,i)=>{
+    const canEdit=_role==='director'||_role==='owner';
+    const isMyTask=t.assignee===_user&&_role==='employee';
+    const canConfirm=isMyTask&&t.status==='pending';
+    const canClose=isMyTask&&t.status==='inprogress';
+    const canReject=isMyTask&&(t.status==='pending'||t.status==='inprogress');
+    const canRedir=isMyTask&&(t.status==='pending'||t.status==='inprogress');
+    const canDel=_role==='director';
+    let acts='';
+    if(canConfirm)acts+=`<button class="ab ab-confirm" onclick="confirmTask('${t._k}')">✔ استلام</button>`;
+    if(canClose)acts+=`<button class="ab ab-close" onclick="closeTask('${t._k}')">✦ تم</button>`;
+    if(canReject)acts+=`<button class="ab ab-reject" onclick="openReject('${t._k}')">✕ رفض</button>`;
+    if(canRedir)acts+=`<button class="ab ab-redir" onclick="openRedir('${t._k}')">🔄 إسناد</button>`;
+    if(canEdit&&t.status!=='completed')acts+=`<button class="ab ab-edit" onclick="openEdit('${t._k}')">✏</button>`;
+    if(canDel)acts+=`<button class="ab ab-del" onclick="deleteTask('${t._k}')">✕</button>`;
+    if(!acts)acts='<span class="no-act">—</span>';
+    const fmt=iso=>iso?new Date(iso).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+    const fmtT=iso=>iso?new Date(iso).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+    // deadline
+    let dlBadge='';
+    if(t.deadline&&t.status!=='completed'&&t.status!=='rejected'){
+      const dl=new Date(t.deadline);dl.setHours(0,0,0,0);
+      const diff=Math.round((dl-today)/86400000);
+      if(diff<0)dlBadge=`<div class="dl-over">⚠ متأخرة ${Math.abs(diff)}ي</div>`;
+      else if(diff===0)dlBadge='<div class="dl-today">📅 اليوم آخر موعد</div>';
+      else if(diff<=2)dlBadge=`<div class="dl-soon">📅 ${diff}ي متبقية</div>`;
+    }
+    // extra info
+    let extraInfo='';
+    if(t.rejectReason)extraInfo+=`<div class="ts ts-red">🚫 ${t.rejectReason}</div>`;
+    if(t.redirectFrom)extraInfo+=`<div class="ts ts-purple">🔄 من: ${t.redirectFrom}</div>`;
+    // completion time
+    let compTime='';
+    if(t.completedAt&&t.confirmedAt){
+      const hrs=Math.round((new Date(t.completedAt)-new Date(t.confirmedAt))/3600000);
+      compTime=hrs<24?`<div class="ts ts-green">⏱ ${hrs}س للإنجاز</div>`:`<div class="ts ts-green">⏱ ${Math.round(hrs/24)}ي للإنجاز</div>`;
+    }
+    return`<tr>
+      <td><span style="font-size:11px;color:var(--muted)">${filtered.length-i}</span></td>
+      <td><div class="task-title">${t.subject||''}</div><div class="task-branch">🏢 ${t.branch||''}</div>${t.notes?`<div class="task-note">💬 ${t.notes}</div>`:''}${dlBadge}${extraInfo}</td>
+      <td><span class="assignee-badge">● ${t.assignee||''}</span></td>
+      <td><span class="pages-badge">📄 ${t.pages||0}</span></td>
+      <td>${pMap[t.priority]||'—'}</td>
+      <td>${sMap[t.status]||'—'}${compTime}</td>
+      <td class="ts"><div>🕐 ${fmt(t.createdAt)}</div><div class="ts-gold">✍ ${t.createdBy||''}</div>${t.confirmedAt?`<div class="ts-blue">✔ ${fmtT(t.confirmedAt)}</div>`:''}${t.completedAt?`<div class="ts-green">✦ ${fmtT(t.completedAt)}</div>`:''}</td>
+      <td><div class="acts">${acts}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── PERFORMANCE ENGINE ──
+function calcPerf(empName){
+  const tasks=window._tasks.filter(t=>t.assignee===empName||t.redirectFrom===empName);
+  const myTasks=window._tasks.filter(t=>t.assignee===empName);
+  const done=myTasks.filter(t=>t.status==='completed');
+  const rejected=myTasks.filter(t=>t.status==='rejected');
+  const inprog=myTasks.filter(t=>t.status==='inprogress');
+  const pending=myTasks.filter(t=>t.status==='pending');
+  // avg completion time in hours
+  let avgHrs=null;
+  const timed=done.filter(t=>t.completedAt&&t.confirmedAt);
+  if(timed.length){
+    const total=timed.reduce((s,t)=>s+(new Date(t.completedAt)-new Date(t.confirmedAt)),0);
+    avgHrs=total/timed.length/3600000;
+  }
+  // score calculation:
+  // completion rate 40%, speed 30%, reject penalty -10pts each, redirect -5pts each
+  const total=myTasks.length||0;
+  const completionRate=total>0?done.length/total:0;
+  let speedScore=100;
+  if(avgHrs!==null){
+    if(avgHrs<=4)speedScore=100;
+    else if(avgHrs<=8)speedScore=90;
+    else if(avgHrs<=24)speedScore=75;
+    else if(avgHrs<=48)speedScore=60;
+    else if(avgHrs<=72)speedScore=45;
+    else speedScore=30;
+  }
+  const rejectPenalty=Math.min(rejected.length*10,40);
+  const redirFrom=window._tasks.filter(t=>t.redirectFrom===empName).length;
+  const redirPenalty=Math.min(redirFrom*5,20);
+  let score=Math.max(0,Math.round(completionRate*40+speedScore*0.3+30-rejectPenalty-redirPenalty));
+  // grade
+  let grade,gradeClass,barClass;
+  if(score>=90){grade='ممتاز — S';gradeClass='grade-s';barClass='bar-s';}
+  else if(score>=75){grade='جيد جداً — A';gradeClass='grade-a';barClass='bar-a';}
+  else if(score>=60){grade='جيد — B';gradeClass='grade-b';barClass='bar-b';}
+  else if(score>=45){grade='مقبول — C';gradeClass='grade-c';barClass='bar-c';}
+  else{grade='يحتاج تحسين — D';gradeClass='grade-d';barClass='bar-d';}
+  return{total,done:done.length,rejected:rejected.length,inprog:inprog.length,
+    pending:pending.length,avgHrs,completionRate,speedScore,score,grade,gradeClass,barClass,redirFrom};
+}
+
+function renderPerf(){
+  const tasks=window._tasks||[];
+  // global stats
+  const allDone=tasks.filter(t=>t.status==='completed');
+  const allRej=tasks.filter(t=>t.status==='rejected');
+  const allRedir=tasks.filter(t=>t.redirectedAt);
+  document.getElementById('ps-rej').textContent=allRej.length;
+  document.getElementById('ps-redir').textContent=allRedir.length;
+  const rates=EMP_LIST.map(e=>{const p=calcPerf(e);return p.total>0?p.done/p.total*100:null;}).filter(r=>r!==null);
+  document.getElementById('ps-rate').textContent=rates.length?Math.round(rates.reduce((a,b)=>a+b,0)/rates.length)+'%':'—';
+  const timed=allDone.filter(t=>t.completedAt&&t.confirmedAt);
+  if(timed.length){
+    const avgH=timed.reduce((s,t)=>s+(new Date(t.completedAt)-new Date(t.confirmedAt)),0)/timed.length/3600000;
+    document.getElementById('ps-time').textContent=avgH<24?Math.round(avgH)+'س':Math.round(avgH/24)+'ي';
+  }
+  const grid=document.getElementById('perf-grid');
+  const sorted=[...EMP_LIST].sort((a,b)=>calcPerf(b).score-calcPerf(a).score);
+  grid.innerHTML=sorted.map((emp,idx)=>{
+    const p=calcPerf(emp);
+    const ci=EMP_LIST.indexOf(emp)%AVATAR_COLORS.length;
+    const avHrs=p.avgHrs!==null?(p.avgHrs<24?Math.round(p.avgHrs)+'س':Math.round(p.avgHrs/24)+'ي'):'—';
+    const medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':'';
+    return`<div class="perf-card" style="animation-delay:${idx*0.07}s">
+      <div class="pc-header">
+        <div class="pc-avatar" style="background:${AVATAR_COLORS[ci]}">${emp.charAt(0)}</div>
+        <div>
+          <div class="pc-name">${medal} ${emp}</div>
+          <div class="pc-rank"><span class="grade-badge gb-${p.gradeClass.replace('grade-','')}">${p.grade}</span></div>
+        </div>
+        <div class="pc-score-wrap">
+          <div class="pc-score ${p.gradeClass}">${p.score}</div>
+          <div class="pc-score-label">/ 100</div>
+        </div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-bar-wrap" style="margin-bottom:14px"><div class="pc-bar ${p.barClass}" style="width:${p.score}%"></div></div>
+        <div class="pc-row"><span class="pc-metric-name">إجمالي المهام</span><span class="pc-metric-val">${p.total}</span></div>
+        <div class="pc-row"><span class="pc-metric-name">مكتملة</span><span class="pc-metric-val" style="color:var(--green)">${p.done}</span></div>
+        <div class="pc-row"><span class="pc-metric-name">نسبة الإنجاز</span><span class="pc-metric-val">${p.total>0?Math.round(p.done/p.total*100)+'%':'—'}</span></div>
+        <div class="pc-row"><span class="pc-metric-name">متوسط وقت الإنجاز</span><span class="pc-metric-val">${avHrs}</span></div>
+        <div class="pc-row"><span class="pc-metric-name">مرفوضة</span><span class="pc-metric-val" style="color:var(--red)">${p.rejected}</span></div>
+        <div class="pc-row"><span class="pc-metric-name">إعادة إسناد</span><span class="pc-metric-val" style="color:var(--purple)">${p.redirFrom}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── EMPLOYEE CARDS & DETAIL ──
+function renderEmpCards(){
+  const grid=document.getElementById('emp-cards');
+  const sorted=[...EMP_LIST].sort((a,b)=>calcPerf(b).score-calcPerf(a).score);
+  grid.innerHTML=sorted.map((emp,idx)=>{
+    const p=calcPerf(emp);
+    const ci=EMP_LIST.indexOf(emp)%AVATAR_COLORS.length;
+    const avHrs=p.avgHrs!==null?(p.avgHrs<24?Math.round(p.avgHrs)+'س':Math.round(p.avgHrs/24)+'ي'):'—';
+    return`<div class="perf-card" style="cursor:pointer;animation-delay:${idx*0.07}s" onclick="showDetail('${emp}')">
+      <div class="pc-header">
+        <div class="pc-avatar" style="background:${AVATAR_COLORS[ci]}">${emp.charAt(0)}</div>
+        <div>
+          <div class="pc-name">${emp}</div>
+          <div class="pc-rank" style="margin-top:4px"><span class="grade-badge gb-${p.gradeClass.replace('grade-','')}">${p.grade}</span></div>
+        </div>
+        <div class="pc-score-wrap">
+          <div class="pc-score ${p.gradeClass}">${p.score}</div>
+          <div class="pc-score-label">نقطة</div>
+        </div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-bar-wrap" style="margin-bottom:12px"><div class="pc-bar ${p.barClass}" style="width:${p.score}%"></div></div>
+        <div class="pc-row"><span class="pc-metric-name">مهام / مكتملة / جاري</span>
+          <span class="pc-metric-val">${p.total} / <span style="color:var(--green)">${p.done}</span> / <span style="color:var(--blue)">${p.inprog}</span></span></div>
+        <div class="pc-row"><span class="pc-metric-name">وقت الإنجاز</span><span class="pc-metric-val">${avHrs}</span></div>
+        <div class="pc-row"><span class="pc-metric-name">مرفوضة</span><span class="pc-metric-val" style="color:var(--red)">${p.rejected}</span></div>
+        <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--muted)">انقر لعرض التفاصيل ←</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showDetail(emp){
+  const p=calcPerf(emp);
+  const ci=EMP_LIST.indexOf(emp)%AVATAR_COLORS.length;
+  const avHrs=p.avgHrs!==null?(p.avgHrs<24?Math.round(p.avgHrs)+'س':Math.round(p.avgHrs/24)+'ي'):'—';
+  document.getElementById('ed-av').style.background=AVATAR_COLORS[ci];
+  document.getElementById('ed-av').textContent=emp.charAt(0);
+  document.getElementById('ed-name').textContent=emp;
+  document.getElementById('ed-grade').textContent=p.grade+' · '+p.score+' نقطة';
+  document.getElementById('ed-total').textContent=p.total;
+  document.getElementById('ed-done').textContent=p.done;
+  document.getElementById('ed-prog').textContent=p.inprog;
+  document.getElementById('ed-rej').textContent=p.rejected;
+  document.getElementById('ed-avgtime').textContent=avHrs;
+  // fill detail table
+  const myTasks=window._tasks.filter(t=>t.assignee===emp||t.redirectFrom===emp);
+  const sMap2={pending:'<span class="sbadge s-pend"><span class="sdot"></span>انتظار</span>',
+    inprogress:'<span class="sbadge s-prog"><span class="sdot"></span>تنفيذ</span>',
+    completed:'<span class="sbadge s-done"><span class="sdot"></span>مكتملة</span>',
+    rejected:'<span class="sbadge s-rej"><span class="sdot"></span>مرفوضة</span>'};
+  const pMap2={high:'<span class="prio-h">▲ عالية</span>',medium:'<span class="prio-m">● متوسطة</span>',low:'<span class="prio-l">▼ منخفضة</span>'};
+  document.getElementById('ed-tbody').innerHTML=myTasks.map((t,i)=>{
+    let compT='—';
+    if(t.completedAt&&t.confirmedAt){const h=Math.round((new Date(t.completedAt)-new Date(t.confirmedAt))/3600000);compT=h<24?h+'س':Math.round(h/24)+'ي';}
+    const fmt2=iso=>iso?new Date(iso).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+    return`<tr><td><span style="font-size:11px;color:var(--muted)">${i+1}</span></td>
+      <td><div class="task-title">${t.subject||''}</div><div class="task-branch">🏢 ${t.branch||''}</div></td>
+      <td>${sMap2[t.status]||'—'}</td><td>${pMap2[t.priority]||'—'}</td>
+      <td><b>${compT}</b></td><td class="ts">🕐 ${fmt2(t.createdAt)}</td></tr>`;
+  }).join('');
+  document.getElementById('emp-detail').style.display='block';
+  document.getElementById('emp-detail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeDetail(){document.getElementById('emp-detail').style.display='none';}
+
+// ── MODALS ──
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ── TOAST ──
+let toastT;
+function toast(msg,cls=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+(cls||'');
+  clearTimeout(toastT);
+  setTimeout(()=>t.classList.add('show'),10);
+  toastT=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── UTILS ──
+function v(id){return(document.getElementById(id)?.value||'').trim();}
+
+// expose
+window.doLogin=doLogin;window.doLogout=doLogout;window.showPage=showPage;
+window.toggleForm=toggleForm;window.addTask=addTask;
+window.confirmTask=confirmTask;window.closeTask=closeTask;window.deleteTask=deleteTask;
+window.openReject=openReject;window.submitReject=submitReject;
+window.openRedir=openRedir;window.submitRedir=submitRedir;
+window.openEdit=openEdit;window.saveEdit=saveEdit;
+window.setF=setF;window.renderTasks=renderTasks;
+window.showDetail=showDetail;window.closeDetail=closeDetail;
+window.closeM=closeM;
+</script>
+</body>
+</html>
